@@ -1,27 +1,47 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { PAGES } from './constants';
 import { CoverPage } from './components/CoverPage';
 import { ContentPage } from './components/ContentPage';
 import { SummaryPage } from './components/SummaryPage';
+import { Dashboard } from './components/dashboard';
+
+type ViewMode = 'dashboard' | 'pdf';
 
 const App: React.FC = () => {
-  // We use a ref to the print container if we wanted to use a library, 
-  // but for browser native print, we just ensure the layout is correct in CSS.
+  const [view, setView] = useState<ViewMode>('dashboard');
 
   const handlePrint = () => {
     window.print();
   };
 
+  // Dashboard View
+  if (view === 'dashboard') {
+    return <Dashboard onNavigateToPDF={() => setView('pdf')} />;
+  }
+
+  // PDF View
   return (
     <div className="min-h-screen bg-gray-100 flex flex-col items-center py-8 print:py-0 print:bg-white print:block">
-      
+
       {/* Control Bar - Hidden when printing */}
       <div className="w-full max-w-[210mm] mb-8 flex justify-between items-center px-4 no-print">
-        <div>
-          <h1 className="text-xl font-bold text-slate-800">PDF Generator</h1>
-          <p className="text-sm text-slate-500">Preview Mode</p>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => setView('dashboard')}
+            className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to Dashboard
+          </button>
+          <div className="h-6 w-px bg-slate-300"></div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-800">PDF Generator</h1>
+            <p className="text-sm text-slate-500">Preview Mode</p>
+          </div>
         </div>
-        <button 
+        <button
           onClick={handlePrint}
           className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-3 rounded shadow-lg flex items-center gap-2 transition-all font-medium text-sm"
         >
@@ -43,7 +63,7 @@ const App: React.FC = () => {
               </div>
             );
           }
-          
+
           // Page 12: Summary
           if (index === PAGES.length - 1) {
              return (
